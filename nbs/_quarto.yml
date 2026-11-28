@@ -11,7 +11,6 @@ format:
       - custom.scss
     css: styles.css
     toc: true
-    keep-md: true
   commonmark: default
 
 website:
@@ -36,16 +35,5 @@ website:
         aria-label: Answer.ai Twitter
   sidebar:
     style: floating
-    contents:
-      - text: "Get Started"
-        href: index.ipynb
-      - section: "How To"
-        contents: how_to/*
-      - section: Explanations
-        contents: explains/*
-      - section: Reference
-        contents: 
-        - 00_cli.ipynb
-        - 01_auth.ipynb
 
-metadata-files: [nbdev.yml]
+metadata-files: [nbdev.yml, sidebar.yml]
