@@ -155,10 +155,7 @@ def deploy(
     _force_data:bool=False # Overwrite data/ directory during deployment
 ):
     """
-    Deploys app to production. By default, this command erases all files in your app which are not in data/.
-    Then uploads all files and folders, except paths starting with `.` and except the local data/ directory.
-    If `force_data` is used, then it erases all files in production. Then it uploads all files and folders,
-    including `data/`, except paths starting with `.`.
+    Deploys app to production. By default, this command erases all files in your app which are not in data/. Then uploads all files and folders, except paths starting with `.` and except the local data/ directory. If `force_data` is used, then it erases all files in production. Then it uploads all files and folders, including `data/`, except paths starting with `.`.
     """
     path = Path(path)
     if name == '': raise PlashError('App name cannot be an empty string')
