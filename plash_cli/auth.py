@@ -8,7 +8,7 @@ Docs: https://AnswerDotAI.github.io/plash_cli/reference/auth.html.md"""
 __all__ = ['signin_completed_rt', 'mk_signin_url', 'PlashAuthError', 'goog_id_from_signin_reply']
 
 # %% ../nbs/reference/01_auth.ipynb #c6aa552a
-import httpx,os,jwt
+import httpx2,os,jwt
 from pathlib import Path
 from warnings import warn
 
@@ -19,7 +19,7 @@ _in_prod = os.getenv('PLASH_PRODUCTION', '') == '1'
 
 # %% ../nbs/reference/01_auth.ipynb #e6590075
 def _signin_url(email_re: str=None, hd_re: str=None):
-    res = httpx.post(os.environ['PLASH_AUTH_URL'], json=dict(email_re=email_re, hd_re=hd_re), 
+    res = httpx2.post(os.environ['PLASH_AUTH_URL'], json=dict(email_re=email_re, hd_re=hd_re), 
                      auth=(os.environ['PLASH_APP_ID'], os.environ['PLASH_APP_SECRET']), 
                      headers={'X-PLASH-AUTH-VERSION': __version__}).raise_for_status().json()
     if "warning" in res: warn(res.pop('warning'))
