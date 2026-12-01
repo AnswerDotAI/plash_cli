@@ -154,5 +154,5 @@ checklink/cookies.txt
 # Quarto
 .quarto
 
-nbs/upload
+ship/upload
 meta/
