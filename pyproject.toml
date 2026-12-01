@@ -18,11 +18,11 @@ dependencies = ['fastcore>=2.2.20', 'httpx2', 'python-dotenv', 'pyjwt', 'cryptog
 Repository = "https://github.com/AnswerDotAI/plash_cli"
 Documentation = "https://AnswerDotAI.github.io/plash_cli"
 
-[project.entry-points.nbdev]
-plash_cli = "plash_cli._modidx:d"
 
+[project.entry-points.fastship]
+plash_cli = "plash_cli._modidx:d"
 [project.optional-dependencies]
-dev = ['bash_kernel', 'nbdev[exec]>=3.3.32']
+dev = ['bash_kernel', 'fastship']
 
 
 [project.scripts]
@@ -42,11 +42,38 @@ version = {attr = "plash_cli.__version__"}
 [tool.setuptools.packages.find]
 include = ["plash_cli"]
 
-[tool.nbdev]
-to_meta = ["export"]
-allowed_metadata_keys = ['solveit']
-allowed_cell_metadata_keys = ['solveit_ai']
-custom_sidebar = false
-
 [tool.chkstyle]
 skip_paths = ["_modidx.py"]
+
+[tool.fastship]
+to-meta = ["export"]
+allowed-metadata-keys = ['solveit']
+allowed-cell-metadata-keys = ['solveit_ai']
+math = "dollars"
+title = "plash_cli"
+site-url = "https://AnswerDotAI.github.io/plash_cli"
+favicon = "favicon.ico"
+description = "CLI for the Plash hosting service"
+open-graph = true
+toc = true
+css = "styles.css"
+logo = "logo.svg"
+show-title = false
+
+[[tool.fastship.nav-links]]
+text = "Home"
+href = "https://pla.sh"
+
+[[tool.fastship.nav-links]]
+text = "Docs"
+href = "https://docs.pla.sh"
+
+[[tool.fastship.tools]]
+icon = "github"
+href = "https://github.com/answerdotai/plash_cli"
+label = "GitHub"
+
+[[tool.fastship.tools]]
+icon = "x"
+href = "https://x.com/answerdotai"
+label = "Answer.ai Twitter"

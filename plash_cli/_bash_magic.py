@@ -1,4 +1,3 @@
-from IPython.core.magic import register_line_cell_magic
 from bash_kernel.kernel import BashKernel
 import re
 from pathlib import Path
@@ -15,15 +14,17 @@ def interpolate_variables(text):
         text = text.replace(match.group(0), str(ip.user_ns[varname]))
     return text
 
-@register_line_cell_magic
-def bash(line, cell=None): 
+def bash(line, cell=None):
     code = f'{line}\n{cell}' if cell else line
     code = interpolate_variables(code)
     print(bk.bashwrapper.run_command(code))
 
-@register_line_cell_magic
 def writefile(line, cell):
     cell = interpolate_variables(cell)
     pwd = bk.bashwrapper.run_command('pwd').strip()
     fpath = Path(pwd) / line
     fpath.write_text(cell)
+
+if ip:
+    ip.register_magic_function(bash, 'line_cell')
+    ip.register_magic_function(writefile, 'line_cell')
