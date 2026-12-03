@@ -2,6 +2,17 @@
 
 <!-- do not remove -->
 
+## 0.3.16
+
+### New Features
+
+- Show an actionable login error on unauthenticated HTTP 303 responses ([#81](https://github.com/AnswerDotAI/plash_cli/pull/81)), thanks to [@jph00](https://github.com/jph00)
+
+### Bug Fixes
+
+- Register bash magics via get_ipython, fix example f-string, and migrate to fastship ([#80](https://github.com/AnswerDotAI/plash_cli/pull/80)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.3.15
 
 ### Bugs Squashed
