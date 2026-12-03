@@ -37,8 +37,9 @@ def _get_client(cfg=PLASH_CONFIG_HOME):
 def _mk_auth_req(url:str, method:str='get', timeout=300., **kwargs):
     r = getattr(_get_client(), method)(url, timeout=timeout, **kwargs)
     if r.status_code == 200: return r
-    msg = r.headers.get('X-Plash-Error') or r.text.strip() or f'HTTP {r.status_code}'
-    raise PlashError(msg)
+    msg = r.headers.get('X-Plash-Error') or r.text.strip()
+    if not msg and r.status_code == 303: msg = 'Not authenticated. Run plash-login and retry.'
+    raise PlashError(msg or f'HTTP {r.status_code}')
 
 # %% #7edae5c8
 def _get_app_name(path:Path):
