@@ -26,7 +26,7 @@ def signin_completed(session, signin_reply: str):
             A("Try Again", href="/")
         )
 
-@rt('/logout')
+@rt
 def logout(session):
     session.pop('uid')  # <6>
     return RedirectResponse('/', status_code=303)

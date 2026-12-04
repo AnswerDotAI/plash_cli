@@ -22,7 +22,7 @@ todos = db.create(Todo, transform=True)
 def render_todo(todo):
     return Li(
         Input(type="checkbox", checked=todo.completed, 
-              hx_post=f"/toggle/{todo.id}", hx_target=f"#todo-{todo.id}", hx_swap="outerHTML"),
+              hx_post=toggle.to(idx=todo.id), hx_target=f"#todo-{todo.id}", hx_swap="outerHTML"),
         Span(todo.title, style="text-decoration: line-through" if todo.completed else ""),
         id=f"todo-{todo.id}"
     )
@@ -33,7 +33,7 @@ def index():
         Form(
             Input(name="title", placeholder="Add a new todo", required=True),
             Button("Add", type="submit"),
-            hx_post="/add", hx_target="#todos", hx_swap="beforeend",
+            hx_post=add, hx_target="#todos", hx_swap="beforeend",
             hx_on__after_request="this.reset()"
         ),
         Ul(*[render_todo(todo) for todo in todos()], id="todos")
@@ -44,7 +44,7 @@ def add(title: str):
     new_todo = todos.insert(Todo(title=title))
     return render_todo(new_todo)
 
-@rt("/toggle/{idx}")  
+@rt
 def toggle(idx: int):
     todo = todos[idx]
     todo.completed = not todo.completed
