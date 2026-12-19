@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plash_cli"
-dynamic = ["version"]
 description = "CLI for the Plash hosting service"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +12,7 @@ authors = [{name = "Jeremy Howard", email = "info@fast.ai"}]
 keywords = ['nbdev', 'jupyter', 'notebook', 'python']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['fastcore>=2.2.20', 'httpx2', 'python-dotenv', 'pyjwt', 'cryptography']
+version = "0.3.17"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/plash_cli"
@@ -35,9 +35,6 @@ plash-stop = "plash_cli.cli:_stop"
 plash-start = "plash_cli.cli:_start"
 plash-download = "plash_cli.cli:_download"
 plash-apps = "plash_cli.cli:_app_list"
-
-[tool.setuptools.dynamic]
-version = {attr = "plash_cli.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["plash_cli"]

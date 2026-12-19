@@ -11,8 +11,7 @@ __all__ = ['signin_completed_rt', 'mk_signin_url', 'PlashAuthError', 'goog_id_fr
 import httpx2,os,jwt
 from pathlib import Path
 from warnings import warn
-
-from . import __version__
+from importlib.metadata import version
 
 # %% #d3504f51
 _in_prod = os.getenv('PLASH_PRODUCTION', '') == '1'
@@ -21,7 +20,7 @@ _in_prod = os.getenv('PLASH_PRODUCTION', '') == '1'
 def _signin_url(email_re: str=None, hd_re: str=None):
     res = httpx2.post(os.environ['PLASH_AUTH_URL'], json=dict(email_re=email_re, hd_re=hd_re), 
                      auth=(os.environ['PLASH_APP_ID'], os.environ['PLASH_APP_SECRET']), 
-                     headers={'X-PLASH-AUTH-VERSION': __version__}).raise_for_status().json()
+                     headers={'X-PLASH-AUTH-VERSION': version('plash_cli')}).raise_for_status().json()
     if "warning" in res: warn(res.pop('warning'))
     return res
 

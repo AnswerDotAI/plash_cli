@@ -16,8 +16,7 @@ from pathlib import Path
 from uuid import uuid4
 from time import time, sleep
 import io, os, re, tarfile
-
-from . import __version__
+from importlib.metadata import version
 
 # %% #2fc99aa4
 PLASH_CONFIG_HOME = xdg_config_home() / 'plash_config.json'
@@ -30,7 +29,7 @@ def _get_client(cfg=PLASH_CONFIG_HOME):
     elif cfg.exists(): cookies = cfg.read_json()
     else: raise FileNotFoundError("Config not found. Run plash-login and retry.")
     client.cookies.update(cookies)
-    client.headers.update({'X-PLASH': 'true', 'User-Agent': f'plash_cli/{__version__}'})
+    client.headers.update({'X-PLASH': 'true', 'User-Agent': f'plash_cli/{version("plash_cli")}'})
     return client
 
 # %% #47d01e47
