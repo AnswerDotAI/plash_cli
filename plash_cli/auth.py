@@ -16,14 +16,6 @@ from importlib.metadata import version
 # %% #d3504f51
 _in_prod = os.getenv('PLASH_PRODUCTION', '') == '1'
 
-# %% #e6590075
-def _signin_url(email_re: str=None, hd_re: str=None):
-    res = httpx2.post(os.environ['PLASH_AUTH_URL'], json=dict(email_re=email_re, hd_re=hd_re), 
-                     auth=(os.environ['PLASH_APP_ID'], os.environ['PLASH_APP_SECRET']), 
-                     headers={'X-PLASH-AUTH-VERSION': version('plash_cli')}).raise_for_status().json()
-    if "warning" in res: warn(res.pop('warning'))
-    return res
-
 # %% #4b15411c
 signin_completed_rt = "/signin_completed"
 
@@ -35,7 +27,10 @@ def mk_signin_url(
 ):
     "Generate a Google Sign-In URL for Plash authentication."
     if not _in_prod: return f"{signin_completed_rt}?signin_reply=mock-sign-in-reply"
-    res = _signin_url(email_re, hd_re)
+    res = httpx2.post(os.environ['PLASH_AUTH_URL'], json=dict(email_re=email_re, hd_re=hd_re), 
+                     auth=(os.environ['PLASH_APP_ID'], os.environ['PLASH_APP_SECRET']), 
+                     headers={'X-PLASH-AUTH-VERSION': version('plash_cli')}).raise_for_status().json()
+    if "warning" in res: warn(res.pop('warning'))
     session['req_id'] = res['req_id']
     return res['plash_signin_url']
 
