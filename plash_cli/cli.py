@@ -11,11 +11,8 @@ __all__ = ['PLASH_CONFIG_HOME', 'PLASH_DOMAIN', 'pat', 'log_modes', 'PlashError'
 # %% #702c219c
 from fastcore.all import *
 from fastcore.xdg import *
-import secrets, webbrowser, httpx2, io, tarfile, random, string
-from pathlib import Path
-from uuid import uuid4
+import secrets, webbrowser, httpx2, io, tarfile, tomllib
 from time import time, sleep
-import io, os, re, tarfile
 from importlib.metadata import version
 
 # %% #2fc99aa4
@@ -111,40 +108,40 @@ def login(
 # %% #d52c060e
 pat = r'(?m)^# /// (?P<type>[a-zA-Z0-9-]+)$\s(?P<content>(^#(| .*)$\s)+)^# ///$'
 
-def _deps(script: bytes | str):
-    'Get the dependencies from the script. From: https://peps.python.org/pep-0723/'
-    name = 'script'
-    if isinstance(script, bytes): script = script.decode('utf-8')
-    matches = L(re.finditer(pat, script)).filter(lambda m: m.group('type') == name)
-    if len(matches) > 1: raise ValueError(f'Multiple {name} blocks found')
-    elif len(matches) == 1:
-        import tomllib
-        content = ''.join(line[2:] if line.startswith('# ') else line[1:]
-                          for line in matches[0].group('content').splitlines(keepends=True))
-        return '\n'.join(tomllib.loads(content)['dependencies'])
-    else: return None
+def _deps(script: str):
+    "Return PEP 723 inline dependencies as requirements.txt text."
+    blocks = [m['content'] for m in re.finditer(pat, script) if m['type']=='script']
+    if len(blocks)>1: raise ValueError('Multiple script blocks found')
+    if not blocks: return
+    meta = tomllib.loads(re.sub(r'(?m)^# ?', '', blocks[0]))
+    if deps := meta.get('dependencies'): return '\n'.join(deps)
 
 # %% #3747912c
 def _validate_app(path):
-    "Validates directory `path` is a deployable Plash app"
-    if not (path / 'main.py').exists():
-        raise PlashError('A Plash app requires a main.py file.')
-    deps = _deps((path / 'main.py').read_text(encoding='utf-8'))
-    if  deps and (path/"requirements.txt").exists(): 
+    "Return inline requirements after checking that the app can be deployed."
+    main = path/'main.py'
+    if not main.is_file(): raise PlashError('A Plash app requires a main.py file.')
+    deps = _deps(main.read_text(encoding='utf-8'))
+    if deps and (path/'requirements.txt').exists():
         raise PlashError('A Plash app should not contain both a requirements.txt file and inline dependencies (see PEP723).')
+    return deps
 
 # %% #ee0a7f14
 def create_tar_archive(path:Path, force_data:bool=False) -> tuple[io.BytesIO, int]:
-    "Creates a tar archive of a directory, excluding files based on is_included"
+    "Archive the application, retaining an existing requirements.txt on download."
+    deps = None if (path/'requirements.txt').exists() else _deps((path/'main.py').read_text(encoding='utf-8'))
+    return _archive(path, force_data, deps)
+
+def _archive(path, force_data, deps):
     tarz = io.BytesIO()
-    files = L(path if path.is_file() else path.iterdir()).filter(_is_included)
-    if not force_data: files = files.filter(lambda f: f.name != 'data')
+    files = [f for f in path.iterdir() if _is_included(f) and (force_data or f.name!='data')]
     with tarfile.open(fileobj=tarz, mode='w:gz') as tar:
         for f in files: tar.add(f, arcname=f.name)
-        if deps:=_deps((path/'main.py').read_bytes()):
+        if deps:
+            data = deps.encode()
             info = tarfile.TarInfo('requirements.txt')
-            info.size = len(deps)
-            tar.addfile(info, io.BytesIO(deps.encode('utf-8')))
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
     tarz.seek(0)
     return tarz, len(files)
 
@@ -160,7 +157,7 @@ def deploy(
     path = Path(path)
     if name == '': raise PlashError('App name cannot be an empty string')
     if not path.is_dir(): raise PlashError("Path should point to the project directory")
-    _validate_app(path)
+    deps = _validate_app(path)
     
     try: 
         if not name: name = _get_app_name(path)
@@ -169,7 +166,7 @@ def deploy(
         name = friendly_name(3, 3)
         plash_app.write_text(f'export PLASH_APP_NAME={name}')
     
-    tarz, _ = create_tar_archive(path, _force_data)
+    tarz, _ = _archive(path, _force_data, deps)
     _mk_auth_req(_endpoint(rt="/upload"), "post", files={'file': tarz}, data={'name': name, 'force_data': _force_data})
     return name if "." in name else _endpoint(sub=name)
 
@@ -291,10 +288,6 @@ def _logs(
     except PlashError as e: raise CliError(str(e))
 _logs.__doc__ = logs.__doc__
 
-# %% #f8441125
-@patch
-def _is_dir_empty(self:Path): return next(self.iterdir(), None) is None
-
 # %% #1c057f57
 def download_app(
     path:Path='.',  # Path to project
@@ -305,7 +298,7 @@ def download_app(
     name = _prep(path, name)
     save_path = Path(save_path)
     save_path.mkdir(exist_ok=True)
-    if not save_path._is_dir_empty(): raise PlashError(f'Save path ({save_path}) is not empty.')
+    if any(save_path.iterdir()): raise PlashError(f'Save path ({save_path}) is not empty.')
     r = _mk_auth_req(_endpoint(rt=f'/download?name={name}'))
     with tarfile.open(fileobj=io.BytesIO(r.content), mode="r:gz") as tar: 
         tar.extractall(path=save_path, filter='data')
