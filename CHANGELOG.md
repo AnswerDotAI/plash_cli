@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.3.18
+
+### Bug Fixes
+
+- Exclude nested hidden files from deployment archives ([#83](https://github.com/AnswerDotAI/plash_cli/pull/83)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.3.17
 
 ### Bug Fixes
