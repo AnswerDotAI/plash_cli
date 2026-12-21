@@ -130,13 +130,16 @@ def _validate_app(path):
 def create_tar_archive(path:Path, force_data:bool=False) -> tuple[io.BytesIO, int]:
     "Archive the application, retaining an existing requirements.txt on download."
     deps = None if (path/'requirements.txt').exists() else _deps((path/'main.py').read_text(encoding='utf-8'))
-    return _archive(path, force_data, deps)
+    return _archive(path, force_data, deps, member_filter=None)
 
-def _archive(path, force_data, deps):
+def _deploy_member(info):
+    if not Path(info.name).name.startswith('.'): return info
+
+def _archive(path, force_data, deps, member_filter=_deploy_member):
     tarz = io.BytesIO()
     files = [f for f in path.iterdir() if _is_included(f) and (force_data or f.name!='data')]
     with tarfile.open(fileobj=tarz, mode='w:gz') as tar:
-        for f in files: tar.add(f, arcname=f.name)
+        for f in files: tar.add(f, arcname=f.name, filter=member_filter)
         if deps:
             data = deps.encode()
             info = tarfile.TarInfo('requirements.txt')
@@ -152,7 +155,7 @@ def deploy(
     _force_data:bool=False # Overwrite data/ directory during deployment
 ):
     """
-    Deploys app to production. By default, this command erases all files in your app which are not in data/. Then uploads all files and folders, except paths starting with `.` and except the local data/ directory. If `force_data` is used, then it erases all files in production. Then it uploads all files and folders, including `data/`, except paths starting with `.`.
+    Deploy the app to production, replacing everything outside `data/`. With `force_data`, also replace `data/` with its local contents. Uploads skip files and directories whose names start with `.` at every depth.
     """
     path = Path(path)
     if name == '': raise PlashError('App name cannot be an empty string')
