@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.3.17
+
+### Bug Fixes
+
+- Preserve UTF-8 files in deployment archives ([#82](https://github.com/AnswerDotAI/plash_cli/pull/82)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.3.16
 
 ### New Features
