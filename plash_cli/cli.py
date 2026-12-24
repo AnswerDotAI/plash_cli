@@ -278,16 +278,17 @@ def _logs(
     **kwargs
 ):
     try:
-        if not tail: return print(logs(**kwargs))
-        text = ''
+        previous = ''
         while True:
-            try:
-                new_text = logs(**kwargs)
-                print(new_text[len(text):], end='')
-                text = new_text
-                if kwargs.get('mode','build') == 'build' and 'Build End Time:' in new_text: return
-                sleep(1)
-            except KeyboardInterrupt: print("\nExiting"); return
+            text = logs(**kwargs)
+            if not tail: return print(text)
+            print(text.removeprefix(previous), end='', flush=True)
+            if kwargs.get('mode', 'build')=='build' and 'Build End Time:' in text: return
+            previous = text
+            sleep(1)
+    except KeyboardInterrupt:
+        if not tail: raise
+        print("\nExiting")
     except PlashError as e: raise CliError(str(e))
 _logs.__doc__ = logs.__doc__
 
