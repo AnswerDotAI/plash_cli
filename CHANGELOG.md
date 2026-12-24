@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.3.19
+
+### Bug Fixes
+
+- Show replacement logs in full when tailing ([#84](https://github.com/AnswerDotAI/plash_cli/pull/84)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.3.18
 
 ### Bug Fixes
