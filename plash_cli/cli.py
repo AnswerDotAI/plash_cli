@@ -68,7 +68,7 @@ def _is_included(path):
     return not any(p in excludes for p in path.parts)
 
 # %% #a20045ed
-class PlashError(Exception): pass
+class PlashError(CliError): pass
 
 # %% #b7d4028e
 def _poll_cookies(paircode, interval=1, timeout=180):
@@ -175,17 +175,14 @@ def deploy(
 
 # %% #59d06b03
 @call_parse
+@delegates(deploy, but=['_force_data'])
 def _deploy(
-    path:Path='.',    # Path to project
-    name:str=None,          # Overrides the .plash file in project root if provided
-    force_data:bool=False # Overwrite data/ directory during deployment
+    force_data:bool=False, # Overwrite data/ directory during deployment
+    **kwargs
 ):
     print('Initializing deployment...')
-    try: res = deploy(path=path, name=name, _force_data=force_data)
-    except PlashError as e: raise CliError(str(e))
-    print('✅ Upload complete! Your app is currently being built.\n' +
-        f'It will be live at {res}')
-_deploy.__doc__ = deploy.__doc__
+    res = deploy(_force_data=force_data, **kwargs)
+    print(f'✅ Upload complete! Your app is currently being built.\nIt will be live at {res}')
 
 # %% #75f7d1ab
 @call_parse
@@ -215,13 +212,10 @@ def _delete(
     force:bool=False,  # Skip confirmation prompt
     **kwargs
 ):
-    'Delete your deployed app'
     if not force:
         confirm = input("Are you sure you want to delete the app? [y/N]: ")
         if confirm.lower() not in ['y', 'yes']: return print("Deletion cancelled.")
-    try: print(delete_app(**kwargs))
-    except PlashError as e:  raise CliError(str(e))
-_delete.__doc__ = delete_app.__doc__
+    print(delete_app(**kwargs))
 
 # %% #d72ccd37
 def start_app(
@@ -235,10 +229,7 @@ def start_app(
 
 @call_parse
 @delegates(start_app)
-def _start(**kwargs):
-    try: print(start_app(**kwargs))
-    except PlashError as e:  raise CliError(str(e))
-_start.__doc__ = start_app.__doc__
+def _start(**kwargs): print(start_app(**kwargs))
 
 # %% #ace91510
 def stop_app(
@@ -252,10 +243,7 @@ def stop_app(
 
 @call_parse
 @delegates(stop_app)
-def _stop(**kwargs):
-    try: print(stop_app(**kwargs))
-    except PlashError as e:  raise CliError(str(e))
-_stop.__doc__ = stop_app.__doc__
+def _stop(**kwargs): print(stop_app(**kwargs))
 
 # %% #24e62f1f
 log_modes = str_enum('log_modes', 'build', 'app')
@@ -289,8 +277,6 @@ def _logs(
     except KeyboardInterrupt:
         if not tail: raise
         print("\nExiting")
-    except PlashError as e: raise CliError(str(e))
-_logs.__doc__ = logs.__doc__
 
 # %% #1c057f57
 def download_app(
@@ -310,10 +296,7 @@ def download_app(
 
 @call_parse
 @delegates(download_app)
-def _download(**kwargs):
-    try: print(f"Downloaded your app to: {download_app(**kwargs)}")
-    except PlashError as e:  raise CliError(str(e))
-_download.__doc__ = download_app.__doc__
+def _download(**kwargs): print(f"Downloaded your app to: {download_app(**kwargs)}")
 
 # %% #8378e31d
 def app_list():
@@ -323,8 +306,7 @@ def app_list():
 
 @call_parse
 def _app_list(verbose:bool=False): # Whether to show running status as well as name: 1=running, 0=stopped
-    try: res = app_list()
-    except PlashError as e: raise CliError(str(e))
+    res = app_list()
     if not res: print("You don't have any deployed Plash apps.")
     for a in res: print(f"{a['running']} {a['name']}" if verbose else a['name'])
 _app_list.__doc__ = app_list.__doc__
